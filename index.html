@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tripura Suraksha - Tripura Service</title>
+    
+    <!-- Firebase App & Database CDN -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #f4f4f4;
+            --box-bg: #ffffff;
+            --text-color: #333333;
+            --border-color: #ddd;
+            --info-bg: #f9f9f9;
+        }
+
+        .dark-mode {
+            --bg-color: #121212;
+            --box-bg: #1e1e1e;
+            --text-color: #e0e0e0;
+            --border-color: #333;
+            --info-bg: #252525;
+        }
+
+        body { 
+            font-family: 'Arial', sans-serif; 
+            background: var(--bg-color); 
+            color: var(--text-color); 
+            padding: 20px; 
+            display: flex; 
+            justify-content: center; 
+            transition: background 0.3s, color 0.3s; 
+            margin: 0;
+        }
+        
+        .main-box { 
+            background: var(--box-bg); 
+            padding: 25px; 
+            border-radius: 20px; 
+            width: 100%; 
+            max-width: 450px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1); 
+            text-align: center; 
+            transition: background 0.3s, color 0.3s; 
+        }
+        
+        .top-header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            font-size: 12px; 
+            color: #666; 
+            margin-bottom: 15px; 
+            border-bottom: 1px solid var(--border-color); 
+            padding-bottom: 8px; 
+        }
+        .dark-mode .top-header { color: #aaa; }
+
+        .dark-toggle { 
+            background: none; 
+            border: none; 
+            cursor: pointer; 
+            font-size: 12px; 
+            color: var(--text-color); 
+            padding: 5px 10px;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+        .dark-toggle:hover { background: rgba(0,0,0,0.05); }
+        .dark-mode .dark-toggle:hover { background: rgba(255,255,255,0.1); }
+
+        .logo { width: 80px; height: 80px; margin-bottom: 5px; }
+        h1 { color: #d32f2f; margin: 5px 0; font-size: 22px; }
+        .sub-title { font-size: 12px; color: #666; margin-bottom: 15px; }
+        .dark-mode .sub-title { color: #aaa; }
+
+        .creator-section { background: #ffebee; color: #333; padding: 12px; border-radius: 12px; margin-bottom: 15px; border-left: 6px solid #d32f2f; text-align: left; font-size: 13px; box-shadow: 0 2px 5px rgba(211,47,47,0.1); }
+        .dark-mode .creator-section { background: #2c1a1a; color: #f0f0f0; }
+
+        .disclaimer-box { background: #fff3cd; color: #856404; padding: 10px; border-radius: 8px; margin-bottom: 15px; border-left: 5px solid #ffc107; text-align: left; font-size: 11px; line-height: 1.4; }
+        .dark-mode .disclaimer-box { background: #332b12; color: #ffecb5; }
+
+        .safety-highlight { background: #fce4ec; color: #880e4f; padding: 12px; border-radius: 10px; margin-bottom: 12px; border-left: 5px solid #c2185b; text-align: left; font-size: 12px; line-height: 1.5; }
+        .dark-mode .safety-highlight { background: #311320; color: #f8bbd0; }
+
+        .donor-eligibility-box { background: #e3f2fd; color: #0d47a1; padding: 12px; border-radius: 10px; margin-bottom: 12px; border-left: 5px solid #1976d2; text-align: left; font-size: 12px; line-height: 1.5; }
+        .dark-mode .donor-eligibility-box { background: #102030; color: #bbdefb; }
+
+        .btn-sos { background: #d32f2f; color: white; padding: 15px; border-radius: 50%; border: none; width: 130px; height: 130px; cursor: pointer; font-weight: bold; margin: 10px auto; display: block; font-size: 20px; box-shadow: 0 4px 15px rgba(211,47,47,0.3); transition: transform 0.2s; }
+        .btn-sos:active { transform: scale(0.95); }
+
+        .section-title { font-weight: bold; margin-top: 15px; display: block; margin-bottom: 5px; text-align: left; color: var(--text-color); }
+        .emergency-grid { display: flex; flex-direction: column; gap: 8px; }
+        .btn-call { background: #2e7d32; color: white; padding: 12px; border-radius: 8px; text-decoration: none; display: block; text-align: center; font-weight: bold; font-size: 13px; transition: opacity 0.2s; }
+        .btn-call:hover { opacity: 0.9; }
+
+        .info-box { background: var(--info-bg); padding: 12px; border-radius: 12px; margin-top: 10px; border: 1px solid var(--border-color); text-align: left; font-size: 13px; transition: background 0.3s, border 0.3s; }
+        
+        select, input { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--box-bg); color: var(--text-color); font-size: 14px; margin-bottom: 8px; box-sizing: border-box; outline: none; transition: border 0.2s; }
+        select:focus, input:focus { border-color: #d32f2f; }
+
+        .field-label { font-size: 12px; font-weight: bold; display: block; margin-bottom: 4px; opacity: 0.9; }
+
+        .checkbox-container { font-size: 11px; text-align: left; margin-bottom: 8px; color: var(--text-color); display: flex; align-items: flex-start; gap: 5px; cursor: pointer; }
+        
+        .donor-card { background: var(--box-bg); padding: 10px; border-radius: 8px; margin-bottom: 8px; border: 1px solid var(--border-color); border-left: 4px solid #d32f2f; box-shadow: 0 2px 5px rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center; gap: 8px; transition: background 0.3s, border 0.3s; }
+        .donor-info { font-size: 13px; text-align: left; line-height: 1.45; }
+
+        .donor-actions { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; flex-shrink: 0; }
+        .btn-donor-call { background: #2e7d32; color: white; text-decoration: none; padding: 7px 11px; border-radius: 6px; font-size: 12px; font-weight: bold; display: inline-block; text-align: center; }
+        .btn-donor-call:hover { opacity: 0.9; }
+
+        .badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: bold; margin-left: 4px; }
+        .badge-ready { background: #e8f5e9; color: #1b5e20; }
+        .badge-wait { background: #fff3e0; color: #e65100; }
+        .badge-unknown { background: #eceff1; color: #455a64; }
+        .dark-mode .badge-ready { background: #1b3820; color: #a5d6a7; }
+        .dark-mode .badge-wait { background: #3b2510; color: #ffcc80; }
+        .dark-mode .badge-unknown { background: #263238; color: #cfd8dc; }
+        
+        .btn-delete { background: #ffebee; color: #c62828; border: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 11px; display: none; }
+        .dark-mode .btn-delete { background: #3a1c1c; color: #ff8a80; }
+
+        .btn-submit { background: #2e7d32; color: white; border: none; padding: 12px; border-radius: 8px; width: 100%; font-weight: bold; cursor: pointer; font-size: 14px; transition: opacity 0.2s; }
+        .btn-submit:hover { opacity: 0.9; }
+
+        .blood-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+        .blood-logo { width: 35px; height: 35px; }
+        .admin-panel { margin-top: 10px; text-align: right; }
+        .admin-toggle { font-size: 11px; color: #1976d2; cursor: pointer; background: none; border: none; text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+<div class="main-box">
+    <!-- Top Header -->
+    <div class="top-header">
+        <span>🇮🇳 Tripura State Portal</span>
+        <button class="dark-toggle" onclick="toggleDarkMode()">🌙 Dark Mode</button>
+    </div>
+
+    <img src="https://cdn-icons-png.flaticon.com/512/3233/3233405.png" alt="Logo" class="logo">
+    <h1>Tripura Suraksha</h1>
+    <div class="sub-title">All-In-One State Emergency & Blood Donor Network</div>
+    
+    <!-- Project Creator & School Details -->
+    <div class="creator-section">
+        <strong style="color: #c62828; font-size: 14px;">👨‍💻 Project Creator & Developer:</strong><br>
+        <span style="font-size: 15px; font-weight: bold;">Abdul Mohid (Raj)</span><br>
+        <span style="opacity: 0.85;">Class XII, Ramkamal H.S. School, Kailashahar, Unakoti Tripura.</span>
+    </div>
+
+    <div class="disclaimer-box">
+        <strong>⚠️ আইনি সতর্কবার্তা ও ডিসক্লেইমার:</strong><br>
+        'Tripura Suraksha' অ্যাপটি শুধুমাত্র রক্তদাতা ও গ্রহীতার যোগাযোগের মাধ্যম। রক্ত লেনদেন বা স্বাস্থ্যগত ঝুঁকির শতভাগ দায়িত্ব ব্যবহারকারী ও রোগীর পরিবারের। কোনো নম্বরে কল না লাগলে সরাসরি ন্যাশনাল ইমার্জেন্সি নম্বর **112** অথবা অ্যাপের ডেভেলপার রাজ-এর সাথে যোগাযোগ করুন।
+    </div>
+
+    <button class="btn-sos" id="sosBtn">SOS<br><small style="font-size: 10px;">(Emergency Call)</small></button>
+
+    <label class="section-title">Emergency Services (Tripura Service):</label>
+    <div class="emergency-grid">
+        <a href="tel:101" class="btn-call" style="background: #d32f2f;">🔥 1. Fire Service: 101</a>
+        <a href="tel:102" class="btn-call" style="background: #2e7d32;">🚑 2. Ambulance: 102 / 108</a>
+        <a href="tel:112" class="btn-call" style="background: #1976d2;">👮 3. Police Control Room (Tripura): 112</a>
+        <a href="tel:14446" class="btn-call" style="background: #6a1b9a;">🚭 15. Anti-Drug Helpline (NCB): 14446</a>
+        <a href="tel:1912" class="btn-call" style="background: #f57c00;">⚡ 4. Electricity Dept (TSECL): 1912</a>
+        <a href="tel:112" class="btn-call" style="background: #e65100;">🐍 স্নেক রেসকিউ / সাপের উপদ্রব: 112 / Forest Dept</a>
+        <a href="tel:112" class="btn-call" style="background: #4a148c;">🛺 অতিরিক্ত ভাড়া আদায় অভিযোগ: 112 / Transport Dept</a>
+    </div>
+
+    <label class="section-title">Women & Child Protection:</label>
+    <div class="emergency-grid">
+        <a href="tel:1098" class="btn-call" style="background: #ad1457;">👧 5. Child Helpline: 1098</a>
+        <a href="tel:181" class="btn-call" style="background: #ad1457;">👩 6. Women Helpline: 181</a>
+    </div>
+
+    <label class="section-title">Flood & Disaster Relief:</label>
+    <div class="emergency-grid">
+        <a href="tel:1070" class="btn-call" style="background: #006064;">🌊 7. State Flood Control Room: 1070</a>
+        <a href="tel:1077" class="btn-call" style="background: #006064;">⚠️ 8. District Disaster Mgmt: 1077</a>
+    </div>
+
+    <!-- District-wise Blood Bank & Emergency Help -->
+    <div class="info-box">
+        <div class="blood-header">
+            <img src="https://cdn-icons-png.flaticon.com/512/3016/3016608.png" alt="Blood Bank" class="blood-logo">
+            <label class="section-title" style="margin-top: 0; color: #c62828;">District Blood Bank Helpline (সব জেলার ব্লাড ব্যাংক):</label>
+        </div>
+        
+        <div style="background: rgba(46, 125, 50, 0.1); color: #2e7d32; padding: 10px; border-radius: 8px; margin-bottom: 10px; font-size: 11px; line-height: 1.5; border-left: 4px solid #2e7d32;">
+            ❤️ <strong>জেলা সিলেক্ট করে ব্লাড ব্যাংক খুঁজুন!</strong><br>
+            আপনার বা রোগীর জেলার নাম নিচে সিলেক্ট করলেই সেই জেলার সরকারি ব্লাড ব্যাংক বা হাসপাতালের সরাসরি কল করার নম্বর চলে আসবে।
+        </div>
+
+        <select id="bloodBankDistrict" onchange="showDistrictBloodBank()" style="margin-bottom: 10px; font-weight: bold; background: #ffebee; color: #c62828;">
+            <option value="">-- জেলা সিলেক্ট করুন (Select District for Blood Bank) --</option>
+            <option value="West Tripura">West Tripura (আগরতলা - GBP Blood Bank)</option>
+            <option value="Unakoti">Unakoti (উনাকোটী - Kailashahar Hospital)</option>
+            <option value="North Tripura">North Tripura (উত্তর ত্রিপুরা - Dharmanagar Hospital)</option>
+            <option value="Dhalai">Dhalai (ধলাই - Ambassa Hospital)</option>
+            <option value="Khowai">Khowai (খোয়াই - Khowai Hospital)</option>
+            <option value="Sepahijala">Sepahijala (সিপাহীজলা - Bishramganj Hospital)</option>
+            <option value="Gomati">Gomati (গোমতী - Udaipur Hospital)</option>
+            <option value="South Tripura">South Tripura (দক্ষিণ ত্রিপুরা - Belonia Hospital)</option>
+        </select>
+
+        <div id="districtBloodBankResult" style="margin-bottom: 10px;"></div>
+
+        <div class="emergency-grid">
+            <a href="tel:112" class="btn-call" style="background: #0d47a1;">🚨 জরুরি সহায়তা (Direct Call 112)</a>
+            <a href="tel:6009436960" class="btn-call" style="background: #c2185b;">🧑‍💻 সরাসরি কল করুন ডেভেলপার রাজকে: 6009436960</a>
+            <a href="sms:6009436960?body=Hi%20Raj,%20I%20urgently%20need%20blood%20help." class="btn-call" style="background: #ff8f00;">💬 কল না লাগলে এসএমএস করুন রাজকে (SMS)</a>
+        </div>
+    </div>
+
+    <div class="info-box" style="margin-top: 15px;">
+        <label class="section-title" style="margin-top: 0;">🩸 Register as Blood Donor (8 Districts):</label>
+        
+        <div class="safety-highlight">
+            <strong>🛡️ নারী ও রক্তদাতা সুরক্ষা নীতি:</strong><br>
+            মহিলা বা যেকোনো রক্তদাতা স্বেচ্ছায় নম্বর দিতে পারেন। গোপনীয়তা রক্ষায় সাধারণ ব্যবহারকারীর কাছে নম্বর আংশিক গোপন থাকে; নম্বরের অপব্যবহার বা উত্যক্ত করা কঠোর দণ্ডনীয় অপরাধ। ১০০% নিরাপদ থাকুন।
+        </div>
+
+        <div class="donor-eligibility-box">
+            <strong>📋 রক্তদাতা হওয়ার শর্তাবলী ও স্বাস্থ্য নির্দেশিকা:</strong><br>
+            • বয়স অবশ্যই ১৮ বছর বা তার বেশি হতে হবে।<br>
+            • সাধারণত পূর্বের রক্তদানের পর অন্তত ৯০ দিন (৩ মাস) অতিবাহিত হওয়া বাঞ্ছনীয়।<br>
+            • ডেঙ্গু, ম্যালেরিয়া, জন্ডিস বা সংক্রামক রোগ থাকলে রক্তদান নিষিদ্ধ।
+        </div>
+
+        <input type="text" id="donorName" placeholder="Your Full Name">
+        <input type="number" id="donorAge" placeholder="Your Age (Must be 18+)">
+        <select id="donorGroup">
+            <option value="">Select Blood Group</option>
+            <option value="A+">A+</option><option value="A-">A-</option>
+            <option value="B+">B+</option><option value="B-">B-</option>
+            <option value="O+">O+</option><option value="O-">O-</option>
+            <option value="AB+">AB+</option><option value="AB-">AB-</option>
+        </select>
+        <select id="donorDistrict">
+            <option value="">Select District</option>
+            <option value="Unakoti">Unakoti</option>
+            <option value="North Tripura">North Tripura</option>
+            <option value="Dhalai">Dhalai</option>
+            <option value="Khowai">Khowai</option>
+            <option value="West Tripura">West Tripura</option>
+            <option value="Sepahijala">Sepahijala</option>
+            <option value="Gomati">Gomati</option>
+            <option value="South Tripura">South Tripura</option>
+        </select>
+
+        <label class="field-label" for="lastDonateDate">🩸 Last Donate Date (সর্বশেষ রক্তদানের তারিখ - ঐচ্ছিক):</label>
+        <input type="date" id="lastDonateDate">
+
+        <input type="tel" id="donorPhone" placeholder="Mobile Number">
+        
+        <label class="checkbox-container">
+            <input type="checkbox" id="healthConsent" style="width: auto; margin: 0;">
+            <span>আমার বয়স ১৮ বা তার বেশি এবং আমার সংক্রামক কোনো রোগ নেই।</span>
+        </label>
+
+        <label class="checkbox-container">
+            <input type="checkbox" id="privacyConsent" style="width: auto; margin: 0;">
+            <span>আমি জেনেশুনে জরুরি রক্তের প্রয়োজনে আমার নম্বর প্রকাশে সম্মত আছি।</span>
+        </label>
+
+        <button class="btn-submit" onclick="addDonor()">Add to List</button>
+    </div>
+
+    <label class="section-title">📋 Blood Donors List:</label>
+    <select id="filterDistrict" onchange="renderDonors()" style="margin-bottom: 6px;">
+        <option value="">-- All Districts (সব জেলা) --</option>
+        <option value="Unakoti">Unakoti</option>
+        <option value="North Tripura">North Tripura</option>
+        <option value="Dhalai">Dhalai</option>
+        <option value="Khowai">Khowai</option>
+        <option value="West Tripura">West Tripura</option>
+        <option value="Sepahijala">Sepahijala</option>
+        <option value="Gomati">Gomati</option>
+        <option value="South Tripura">South Tripura</option>
+    </select>
+
+    <select id="filterGroup" onchange="renderDonors()" style="margin-bottom: 10px;">
+        <option value="">-- All Blood Groups (সব ব্লাড গ্রুপ) --</option>
+        <option value="A+">A+</option><option value="A-">A-</option>
+        <option value="B+">B+</option><option value="B-">B-</option>
+        <option value="O+">O+</option><option value="O-">O-</option>
+        <option value="AB+">AB+</option><option value="AB-">AB-</option>
+    </select>
+    
+    <div id="donorsContainer"></div>
+
+    <div class="admin-panel">
+        <button class="admin-toggle" onclick="toggleAdminMode()">🔐 Admin Mode (Creator Only)</button>
+    </div>
+
+    <label class="section-title">First-Aid Tips (ফার্স্ট-এইড টিপস):</label>
+    <select id="firstAidSelect" onchange="document.getElementById('firstAidResult').innerText = this.value">
+        <option value="">-- বিপদে কি করবেন? --</option>
+        <option value="হার্ট অ্যাটাক: রোগীকে বসিয়ে শান্ত রাখুন এবং দ্রুত হাসপাতালে নেওয়ার ব্যবস্থা করুন।">হার্ট অ্যাটাক</option>
+        <option value="রক্তপাত: ক্ষতস্থান পরিষ্কার কাপড় দিয়ে চেপে ধরুন।">রক্তপাত</option>
+        <option value="পোড়া: ১০-১৫ মিনিট ঠান্ডা পানি ঢালুন।">পোড়া</option>
+        <option value="জ্ঞান হারানো: একপাশে কাত করে শুইয়ে দিন।">জ্ঞান হারানো</option>
+        <option value="সাপে কাটা: অঙ্গটি নড়াচড়া কম করান এবং দ্রুত হাসপাতালে নিন।">সাপে কাটা</option>
+    </select>
+    <p id="firstAidResult" style="color: #d32f2f; font-weight: bold; margin-top: 5px; font-size: 13px;"></p>
+</div>
+
+<script>
+    const firebaseConfig = {
+        apiKey: "AIzaSyBcOipWGApAdEBxPgD7fZCKM74iezJEr_0",
+        authDomain: "tripura-suraksha.firebaseapp.com",
+        databaseURL: "https://tripura-suraksha-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "tripura-suraksha",
+        storageBucket: "tripura-suraksha.appspot.com",
+        messagingSenderId: "72314730613",
+        appId: "1:72314730613:web:f670a623f8d471e772a03c",
+        measurementId: "G-X1XFEJFEWN"
+    };
+
+    if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+    }
+    const db = firebase.database();
+
+    // 'raj123'-এর SHA-256 হ্যাশ (প্লেইন পাসওয়ার্ড কোডে সরাসরি রাখা হয়নি)
+    const ADMIN_PASS_HASH = "e69b232325f84267e4f8da153a4aa21d1799ef9f365c1e0c4553fa8d45d05a51";
+
+    async function sha256Hex(text) {
+        const enc = new TextEncoder();
+        const buf = await crypto.subtle.digest("SHA-256", enc.encode(text));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    // আজকের তারিখ (YYYY-MM-DD) max attribute-এ সেট করা
+    const todayStr = new Date().toISOString().split("T")[0];
+    document.getElementById("lastDonateDate").setAttribute("max", todayStr);
+
+    document.getElementById("sosBtn").addEventListener("click", () => {
+        window.location.href = "tel:112";
+    });
+
+    function toggleDarkMode() {
+        document.body.classList.toggle("dark-mode");
+        const btn = document.querySelector(".dark-toggle");
+        if(document.body.classList.contains("dark-mode")) {
+            btn.innerHTML = "☀️ Light Mode";
+            localStorage.setItem("tripura_theme", "dark");
+        } else {
+            btn.innerHTML = "🌙 Dark Mode";
+            localStorage.setItem("tripura_theme", "light");
+        }
+    }
+
+    if (localStorage.getItem("tripura_theme") === "dark") {
+        document.body.classList.add("dark-mode");
+        document.querySelector(".dark-toggle").innerHTML = "☀️ Light Mode";
+    }
+
+    const districtBloodBanks = {
+        "West Tripura": { name: "GBP Blood Bank & Agartala Govt", phone: "03812323429" },
+        "Unakoti": { name: "Kailashahar District Hospital Blood Storage", phone: "03822295055" },
+        "North Tripura": { name: "Dharmanagar District Hospital Blood Bank", phone: "03824262222" },
+        "Dhalai": { name: "Ambassa District Hospital Blood Storage", phone: "03826267222" },
+        "Khowai": { name: "Khowai District Hospital Blood Storage", phone: "03825222222" },
+        "Sepahijala": { name: "Bishramganj District Hospital", phone: "03812865222" },
+        "Gomati": { name: "Udaipur Gomati District Hospital Blood Bank", phone: "03821222333" },
+        "South Tripura": { name: "Belonia District Hospital Blood Storage", phone: "03823222111" }
+    };
+
+    function showDistrictBloodBank() {
+        const district = document.getElementById("bloodBankDistrict").value;
+        const resultContainer = document.getElementById("districtBloodBankResult");
+        
+        if(!district) {
+            resultContainer.innerHTML = "";
+            return;
+        }
+
+        const bank = districtBloodBanks[district];
+        resultContainer.innerHTML = `
+            <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 5px;">
+                <a href="tel:${bank.phone}" class="btn-call" style="background: #c62828;">📞 ${district}: ${bank.name}<br>(নম্বর: ${bank.phone})</a>
+                <a href="tel:112" class="btn-call" style="background: #2e7d32;">🚨 কল না লাগলে সরাসরি ইমার্জেন্সি হেল্প (112)</a>
+            </div>
+        `;
+    }
+
+    // ফোন নম্বর মাস্ক / হাইড করার ফাংশন (Admin মোডে সম্পূর্ণ নম্বর দেখা যাবে)
+    function formatPhoneDisplay(rawPhone, showFull) {
+        const cleaned = (rawPhone || "").replace(/[^\d+]/g, "");
+        if (!cleaned) return "নম্বর নেই";
+        if (showFull) return cleaned;
+
+        if (cleaned.length <= 4) return "****";
+        const startLen = cleaned.length >= 10 ? 4 : 2;
+        const endLen = 2;
+        const hiddenCount = Math.max(2, cleaned.length - startLen - endLen);
+        return cleaned.slice(0, startLen) + "*".repeat(hiddenCount) + cleaned.slice(-endLen);
+    }
+
+    function sanitizeTelHref(rawPhone) {
+        return (rawPhone || "").replace(/[^\d+]/g, "");
+    }
+
+    // Last Donate তারিখ থেকে ৯০ দিনের স্ট্যাটাস নির্ণয়
+    function getLastDonateMeta(lastDonate) {
+        if (!lastDonate) {
+            return {
+                text: "উল্লেখ নেই",
+                badgeClass: "badge-unknown",
+                badgeText: "No Date"
+            };
+        }
+
+        const parsed = new Date(lastDonate + "T00:00:00");
+        if (isNaN(parsed.getTime())) {
+            return {
+                text: lastDonate,
+                badgeClass: "badge-unknown",
+                badgeText: "Info"
+            };
+        }
+
+        const now = new Date();
+        const diffDays = Math.floor((now - parsed) / (1000 * 60 * 60 * 24));
+        const formattedDate = parsed.toLocaleDateString("en-GB", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric"
+        });
+
+        if (diffDays >= 90) {
+            return {
+                text: `${formattedDate} (${diffDays} দিন আগে)`,
+                badgeClass: "badge-ready",
+                badgeText: "Ready"
+            };
+        } else {
+            const remaining = 90 - Math.max(0, diffDays);
+            return {
+                text: `${formattedDate} (${diffDays} দিন আগে)`,
+                badgeClass: "badge-wait",
+                badgeText: `${remaining}d left`
+            };
+        }
+    }
+
+    let isAdmin = false;
+
+    function renderDonors() {
+        const container = document.getElementById("donorsContainer");
+        const selectedDistrict = document.getElementById("filterDistrict").value;
+        const selectedGroup = document.getElementById("filterGroup").value;
+        container.innerHTML = "<p style='font-size: 12px; color: #555; text-align: center;'>লোড হচ্ছে...</p>";
+
+        db.ref('donors/').on('value', (snapshot) => {
+            container.innerHTML = "";
+            const data = snapshot.val();
+            
+            if (!data) {
+                container.innerHTML = "<p style='font-size: 12px; color: #777; text-align: center; padding: 10px;'>কোনো রক্তদাতা পাওয়া যায়নি।</p>";
+                return;
+            }
+
+            let donorsList = [];
+            Object.keys(data).forEach(key => {
+                let item = data[key];
+                donorsList.push({ 
+                    id: key, 
+                    name: item.name || "Unknown",
+                    age: item.age || "",
+                    group: item.group || "",
+                    district: item.district || "",
+                    phone: item.phone || "",
+                    lastDonate: item.lastDonate || ""
+                });
+            });
+
+            let filteredDonors = donorsList.filter(donor => {
+                const matchDist = !selectedDistrict || donor.district === selectedDistrict;
+                const matchGrp = !selectedGroup || donor.group === selectedGroup;
+                return matchDist && matchGrp;
+            });
+
+            if(filteredDonors.length === 0) {
+                container.innerHTML = "<p style='font-size: 12px; color: #777; text-align: center; padding: 10px;'>এই ফিল্টারে কোনো রক্তদাতা পাওয়া যায়নি।</p>";
+                return;
+            }
+
+            filteredDonors.forEach((donor) => {
+                const deleteBtnStyle = isAdmin ? "display: inline-block;" : "display: none;";
+                const donateMeta = getLastDonateMeta(donor.lastDonate);
+                const phoneText = formatPhoneDisplay(donor.phone, isAdmin);
+                const telHref = sanitizeTelHref(donor.phone);
+                
+                container.innerHTML += `
+                    <div class="donor-card">
+                        <div class="donor-info">
+                            <strong>${donor.name} (${donor.group})</strong> - বয়স: ${donor.age}<br>
+                            📍 ${donor.district}<br>
+                            🩸 Last Donate: <strong>${donateMeta.text}</strong>
+                            <span class="badge ${donateMeta.badgeClass}">${donateMeta.badgeText}</span><br>
+                            🔒 নম্বর: <strong>${phoneText}</strong>
+                        </div>
+                        <div class="donor-actions">
+                            ${telHref ? `<a href="tel:${telHref}" class="btn-donor-call">📞 Call Donor</a>` : ""}
+                            <button class="btn-delete" style="${deleteBtnStyle}" onclick="deleteDonor('${donor.id}')">Delete</button>
+                        </div>
+                    </div>
+                `;
+            });
+        }, (error) => {
+            container.innerHTML = "<p style='font-size: 12px; color: #d32f2f; text-align: center; padding: 10px;'>ডাটা লোড করতে সমস্যা হয়েছে।</p>";
+        });
+    }
+
+    function addDonor() {
+        const name = document.getElementById("donorName").value.trim();
+        const age = parseInt(document.getElementById("donorAge").value);
+        const group = document.getElementById("donorGroup").value;
+        const district = document.getElementById("donorDistrict").value;
+        const lastDonate = document.getElementById("lastDonateDate").value;
+        const phone = document.getElementById("donorPhone").value.trim();
+        const healthConsent = document.getElementById("healthConsent").checked;
+        const privacyConsent = document.getElementById("privacyConsent").checked;
+
+        if(!name || !age || !group || !district || !phone) {
+            alert("দয়া করে সমস্ত প্রয়োজনীয় তথ্য সঠিকভাবে পূরণ করুন!");
+            return;
+        }
+
+        if(isNaN(age) || age < 18 || age > 100) {
+            alert("রক্তদাতা হতে হলে বয়স কমপক্ষে ১৮ বছর বা তার বেশি হতে হবে!");
+            return;
+        }
+
+        if(lastDonate && lastDonate > todayStr) {
+            alert("সর্বশেষ রক্তদানের তারিখ আজকের তারিখের পরের হতে পারে না!");
+            return;
+        }
+
+        if(!healthConsent || !privacyConsent) {
+            alert("নিবন্ধন সম্পন্ন করতে সমস্ত স্বাস্থ্য নির্দেশিকা এবং সুরক্ষা শর্তাবলীতে সম্মতি দেওয়া বাধ্যতামূলক!");
+            return;
+        }
+
+        db.ref('donors/').push({
+            name: name,
+            age: age,
+            group: group,
+            district: district,
+            lastDonate: lastDonate || "",
+            phone: phone
+        }, (error) => {
+            if (error) {
+                alert("ডাটা সংরক্ষণ করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।");
+            } else {
+                alert("ধন্যবাদ! আপনার নাম সফলভাবে এবং নিরাপদে রক্তদাতা হিসেবে সংরক্ষিত হয়েছে।");
+                document.getElementById("donorName").value = "";
+                document.getElementById("donorAge").value = "";
+                document.getElementById("donorGroup").value = "";
+                document.getElementById("donorDistrict").value = "";
+                document.getElementById("lastDonateDate").value = "";
+                document.getElementById("donorPhone").value = "";
+                document.getElementById("healthConsent").checked = false;
+                document.getElementById("privacyConsent").checked = false;
+            }
+        });
+    }
+
+    async function toggleAdminMode() {
+        let pass = prompt("অ্যাডমিন পাসওয়ার্ড দিন (Creator Only):");
+        if (pass === null) return;
+        const hashed = await sha256Hex(pass);
+        if (hashed === ADMIN_PASS_HASH) {
+            isAdmin = !isAdmin;
+            alert(isAdmin ? "অ্যাডমিন মোড অন হয়েছে! (সম্পূর্ণ নম্বর ও Delete বাটন দেখা যাবে)" : "অ্যাডমিন মোড অফ করা হয়েছে।");
+            renderDonors();
+        } else {
+            alert("ভুল পাসওয়ার্ড!");
+        }
+    }
+
+    function deleteDonor(id) {
+        if (!isAdmin) return;
+        if(confirm("আপনি কি এই ডোনারের নাম তালিকা থেকে মুছে ফেলতে চান?")) {
+            db.ref('donors/' + id).remove().then(() => {
+                alert("সফলভাবে মুছে ফেলা হয়েছে।");
+            }).catch(error => {
+                alert("মুছে ফেলতে সমস্যা হয়েছে!");
+            });
+        }
+    }
+
+    window.onload = renderDonors;
+</script>
+</body>
+</html>
